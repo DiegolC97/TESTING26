@@ -1,0 +1,92 @@
+{
+  "extends": ["next/core-web-vitals", "next/typescript", "prettier"],
+  "overrides": [
+    {
+      "files": ["src/domain/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/application/**",
+                  "**/infrastructure/**",
+                  "**/interfaces/**",
+                  "@application/*",
+                  "@infrastructure/*",
+                  "@interfaces/*"
+                ],
+                "message": "domain/ must not import from any other layer."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/application/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/infrastructure/**",
+                  "**/interfaces/**",
+                  "@infrastructure/*",
+                  "@interfaces/*"
+                ],
+                "message": "application/ can only import from domain/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/infrastructure/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/interfaces/**", "@interfaces/*"],
+                "message": "infrastructure/ must not import from interfaces/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/interfaces/**/*.{ts,tsx}"],
+      "excludedFiles": ["src/interfaces/composition/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/infrastructure/**", "@infrastructure/*"],
+                "message": "interfaces/ must not import infrastructure directly — go through src/interfaces/composition/container.ts."
+              },
+              {
+                "group": ["**/domain/entities/**", "**/domain/services/**", "@domain/entities/*", "@domain/services/*"],
+                "message": "interfaces/ must not touch domain entities/services directly — call a use case."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/app/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
+}
